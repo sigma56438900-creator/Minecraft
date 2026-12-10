@@ -46,3 +46,14 @@ The repository includes `data/block_library/bedrock_1.20.81.json`, a machine-rea
 - Before a block is placed, `scripts/build_world.py` rejects identifiers outside this allowlist and round-trip checks each distinct used block against Amulet's Bedrock 1.20.81 palette.
 
 The catalog is a vanilla identifier allowlist, not a guarantee that every block can be placed with default states in every context. Complex blocks may require explicit block states.
+
+
+## OpenBlocks Elevator add-on
+
+The generated **Castle Kingdom** world includes the Bedrock add-on **OpenBlocks Elevator (Bedrock) 1.0**, pinned to CurseForge file ID **5364857** (listed for Minecraft 1.20.80, used with this project's Bedrock 1.20.81 target). The build downloads the original .mcaddon, validates and unpacks its behavior/resource packs, copies them into the world, and activates both packs in the exported .mcworld.
+
+- Source: https://www.curseforge.com/minecraft-bedrock/addons/openblocks-elevator-bedrock/files/5364857
+- Elevator blocks are crafted using an ender pearl surrounded by wool.
+- Place elevator blocks on matching X/Z coordinates on different floors; jump to travel up and sneak to travel down.
+- The add-on is Overworld-only and does not require experimental toggles.
+- The add-on is activated in the exported world; the build does not place elevator blocks into the castle yet.
