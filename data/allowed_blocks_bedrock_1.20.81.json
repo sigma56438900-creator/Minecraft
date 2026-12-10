@@ -21,7 +21,7 @@
     "grass_block": "minecraft:grass_block",
     "air": "minecraft:air",
     "stone_bricks": "minecraft:stonebrick",
-    "stone_brick_slab": "minecraft:stonebrick",
+    "stone_brick_slab": "minecraft:stone_block_slab",
     "smooth_stone": "minecraft:smooth_stone",
     "dark_oak_fence": "minecraft:dark_oak_fence",
     "deepslate_tiles": "minecraft:deepslate_tiles",
