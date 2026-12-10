@@ -57,3 +57,13 @@ The generated **Castle Kingdom** world includes the Bedrock add-on **OpenBlocks 
 - Place elevator blocks on matching X/Z coordinates on different floors; jump to travel up and sneak to travel down.
 - The add-on is Overworld-only and does not require experimental toggles.
 - The add-on is activated in the exported world; the build does not place elevator blocks into the castle yet.
+
+## CastleVision graphics resource pack
+
+The generated Castle Kingdom world also includes the repository-owned **CastleVision - Cinematic Atmosphere** resource pack.
+
+- Targets the Bedrock 1.20.81 world build.
+- Adds subtle distance and weather fog plus a cooler water tint using the Bedrock resource-pack fog and biome settings format.
+- Is copied into the world and activated alongside OpenBlocks Elevator during the `.mcworld` build.
+- This is a lightweight vanilla-compatible visual atmosphere pack, not a RenderDragon shader, RTX pack, or a replacement graphics engine. It does not promise dynamic shadows or physically based lighting.
+- Source files: `resource_packs/CastleVision/`.
