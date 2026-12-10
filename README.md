@@ -13,6 +13,16 @@ The GitHub Actions workflow `.github/workflows/creator-tools.yml`:
 
 Run it manually from **Actions → Minecraft Creator Tools → Run workflow**.
 
+## Bedrock 1.20.81 allowed block library
+
+The repository includes `data/allowed_blocks_bedrock_1.20.81.json`, a catalogue of 1,078 vanilla Bedrock block identifiers with display names, categories, state-ID ranges, transparency, light emission, and bounding-box metadata.
+
+- Target game: Minecraft Bedrock 1.20.81.
+- Registry basis: PrismarineJS `minecraft-data` Bedrock 1.20.80 block registry, the matching content line for the 1.20.81 patch.
+- The generator loads this catalogue before building and rejects any generator block that is not explicitly mapped to an identifier in the catalogue.
+- Amulet's universal block names are kept separate from Bedrock's native identifiers in `generator_aliases`.
+- A block identifier can have multiple states; the correct state still matters for doors, slabs, stairs, and similar blocks.
+
 ## Important limitations
 
 - This workflow verifies that the official CLI can run in the cloud. It does not create a complete Bedrock world by itself.
