@@ -14,9 +14,28 @@ ROOT = Path(".")
 WORLD = ROOT / "build" / "CastleKingdom"
 OUT = ROOT / "dist" / "Castle_Kingdom.mcworld"
 DIM = "minecraft:overworld"
-VERSION = ("bedrock", (1, 20, 0))
+VERSION = ("bedrock", (1, 20, 81))
+VALIDATED_BLOCKS = set()
+
+def validate_block(level, block_name):
+    """Round-trip each unique block through the exact Bedrock target palette."""
+    if block_name in VALIDATED_BLOCKS:
+        return
+    expected = Block("minecraft", block_name)
+    probe = (0, 200, 0)
+    level.set_version_block(*probe, DIM, VERSION, expected)
+    actual, _ = level.get_version_block(*probe, DIM, VERSION)
+    actual_name = getattr(actual, "namespaced_name", "")
+    if actual_name != expected.namespaced_name:
+        raise RuntimeError(
+            f"Unsupported or incorrectly translated Bedrock 1.20.81 block: "
+            f"minecraft:{block_name} -> {actual_name or actual!r}"
+        )
+    level.set_version_block(*probe, DIM, VERSION, Block("minecraft", "air"))
+    VALIDATED_BLOCKS.add(block_name)
 
 def fill(level, x1, y1, z1, x2, y2, z2, block_name):
+    validate_block(level, block_name)
     block = Block("minecraft", block_name)
     for x in range(min(x1, x2), max(x1, x2) + 1):
         for y in range(min(y1, y2), max(y1, y2) + 1):
@@ -36,7 +55,7 @@ def main():
         shutil.rmtree(WORLD)
 
     fmt = LevelDBFormat(str(WORLD))
-    fmt.create_and_open("bedrock", (1, 20, 0), overwrite=True)
+    fmt.create_and_open("bedrock", (1, 20, 81), overwrite=True)
     fmt.level_name = "Castle Kingdom"
     root = fmt.root_tag.compound
     root["LevelName"] = StringTag("Castle Kingdom")
