@@ -6,13 +6,14 @@ on:
     paths:
       - ".github/workflows/creator-tools.yml"
       - "structures/**"
+      - "scripts/**"
       - "README.md"
 
 permissions:
   contents: read
 
 jobs:
-  build-castle-structure:
+  build-bedrock-world:
     runs-on: ubuntu-latest
     steps:
       - name: Check out repository
@@ -23,6 +24,11 @@ jobs:
         with:
           node-version: "22"
 
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
       - name: Verify official Mojang Creator Tools CLI
         run: |
           npx --yes @minecraft/creator-tools@latest --help
@@ -32,22 +38,26 @@ jobs:
         run: |
           mkdir -p dist
           npx --yes @minecraft/creator-tools@latest buildstructure structures/castle.js dist/Castle_Kingdom.mcstructure --overwrite
-
-      - name: Render structure preview
-        run: |
-          npx --yes @minecraft/creator-tools@latest render structure dist/Castle_Kingdom.mcstructure dist/Castle_Kingdom_preview.png --no-gpu --isolated
-
-      - name: Verify generated files
-        run: |
           test -s dist/Castle_Kingdom.mcstructure
-          test -s dist/Castle_Kingdom_preview.png
-          file dist/Castle_Kingdom.mcstructure dist/Castle_Kingdom_preview.png
-          ls -lh dist/
 
-      - name: Upload castle structure and preview
+      - name: Install Amulet world editor library
+        run: python -m pip install --upgrade pip amulet-core
+
+      - name: Build complete Bedrock world with castle and spawn
+        run: python scripts/build_world.py
+
+      - name: Upload playable Bedrock world
         uses: actions/upload-artifact@v4
         with:
-          name: castle-kingdom-structure
-          path: dist/
+          name: Castle-Kingdom-Bedrock-MCWorld
+          path: dist/Castle_Kingdom.mcworld
           if-no-files-found: error
-          retention-days: 14
+          retention-days: 30
+
+      - name: Upload generated structure separately
+        uses: actions/upload-artifact@v4
+        with:
+          name: Castle-Kingdom-Structure
+          path: dist/Castle_Kingdom.mcstructure
+          if-no-files-found: error
+          retention-days: 30
