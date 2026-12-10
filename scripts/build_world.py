@@ -202,9 +202,13 @@ def main():
             fill(level, 27, 75, p, 27, 75, p, "deepslate_bricks")
         # Slim windows on all four outer faces; the openings are limited to the wall skin.
         for wx in (16, 24):
+            fill(level, wx, 72, 13, wx, 73, 13, "air")
+            fill(level, wx, 72, 27, wx, 73, 27, "air")
             fill(level, wx, 72, 13, wx, 73, 13, "glass_pane")
             fill(level, wx, 72, 27, wx, 73, 27, "glass_pane")
         for wz in (16, 24):
+            fill(level, 13, 72, wz, 13, 73, wz, "air")
+            fill(level, 27, 72, wz, 27, 73, wz, "air")
             fill(level, 13, 72, wz, 13, 73, wz, "glass_pane")
             fill(level, 27, 72, wz, 27, 73, wz, "glass_pane")
         # Gatehouse accents frame the entrance without narrowing its opening.
