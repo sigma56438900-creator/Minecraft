@@ -91,6 +91,75 @@ def walls(level, x1, y1, z1, x2, y2, z2, block_name):
     fill(level, x1, y1, z1, x1, y2, z2, block_name)
     fill(level, x2, y1, z1, x2, y2, z2, block_name)
 
+def install_elevator_addon(world_path):
+    """Install the pinned OpenBlocks Elevator Bedrock add-on into the generated world."""
+    addon = ROOT / "assets" / "OpenBlocks_Elevator_1.0.mcaddon"
+    if not addon.is_file() or addon.stat().st_size < 1000:
+        raise RuntimeError("OpenBlocks Elevator add-on archive is missing or incomplete")
+
+    staging = ROOT / "build" / "elevator_addon_unpack"
+    if staging.exists():
+        shutil.rmtree(staging)
+    staging.mkdir(parents=True)
+
+    def extract_pack_archive(archive_path, destination):
+        with zipfile.ZipFile(archive_path) as archive:
+            archive.extractall(destination)
+
+    # A .mcaddon is a ZIP containing one or more .mcpack ZIPs.
+    extract_pack_archive(addon, staging)
+    pack_roots = []
+    for manifest_path in staging.rglob("manifest.json"):
+        pack_roots.append(manifest_path.parent)
+
+    # Also support a .mcaddon that contains a manifest directly.
+    if not pack_roots:
+        raise RuntimeError("No pack manifest.json found inside the elevator add-on")
+
+    behavior_entries = []
+    resource_entries = []
+    installed = 0
+    for index, pack_root in enumerate(pack_roots):
+        manifest_path = pack_root / "manifest.json"
+        manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+        header = manifest.get("header", {})
+        pack_uuid = header.get("uuid")
+        pack_version = header.get("version")
+        modules = manifest.get("modules", [])
+        if not pack_uuid or not pack_version or not modules:
+            raise RuntimeError(f"Invalid add-on manifest: {manifest_path}")
+
+        module_types = {module.get("type") for module in modules}
+        if "data" in module_types:
+            kind = "behavior"
+            target = world_path / "behavior_packs" / f"OpenBlocks_Elevator_{index}"
+            behavior_entries.append({"pack_id": pack_uuid, "version": pack_version})
+        elif "resources" in module_types:
+            kind = "resource"
+            target = world_path / "resource_packs" / f"OpenBlocks_Elevator_{index}"
+            resource_entries.append({"pack_id": pack_uuid, "version": pack_version})
+        else:
+            continue
+
+        if target.exists():
+            shutil.rmtree(target)
+        shutil.copytree(pack_root, target)
+        installed += 1
+        print(f"Installed OpenBlocks Elevator {kind} pack: {pack_uuid} {pack_version}")
+
+    if not behavior_entries:
+        raise RuntimeError("Elevator add-on has no behavior pack")
+    if not resource_entries:
+        raise RuntimeError("Elevator add-on has no resource pack")
+
+    (world_path / "world_behavior_packs.json").write_text(
+        json.dumps(behavior_entries, indent=2) + "\\n", encoding="utf-8"
+    )
+    (world_path / "world_resource_packs.json").write_text(
+        json.dumps(resource_entries, indent=2) + "\\n", encoding="utf-8"
+    )
+    print(f"Activated {installed} OpenBlocks Elevator pack(s) in the world.")
+
 def main():
     WORLD.parent.mkdir(parents=True, exist_ok=True)
     OUT.parent.mkdir(parents=True, exist_ok=True)
@@ -239,6 +308,8 @@ def main():
         assert len(list(check.all_chunk_coords(DIM))) > 0
     finally:
         check.close()
+
+    install_elevator_addon(WORLD)
 
     if OUT.exists():
         OUT.unlink()
