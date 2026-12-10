@@ -138,6 +138,43 @@ def main():
             fill(level, tx + 3, 69, tz, tx + 3, 70, tz, "air")
             fill(level, tx + 3, 69, tz + 6, tx + 3, 70, tz + 6, "air")
 
+        # Exterior upgrade: stronger medieval silhouette, dark roof caps and facade relief.
+        # Keep the existing footprint and interior volume unchanged.
+        for tx, tz in ((2, 2), (32, 2), (2, 32), (32, 32)):
+            # Dark stone corner framing and battlements.
+            for ox, oz in ((0, 0), (6, 0), (0, 6), (6, 6)):
+                fill(level, tx + ox, 67, tz + oz, tx + ox, 77, tz + oz, "polished_blackstone_bricks")
+            for ox in range(0, 7, 2):
+                fill(level, tx + ox, 78, tz, tx + ox, 79, tz, "stonebrick")
+                fill(level, tx + ox, 78, tz + 6, tx + ox, 79, tz + 6, "stonebrick")
+            for oz in range(0, 7, 2):
+                fill(level, tx, 78, tz + oz, tx, 79, tz + oz, "stonebrick")
+                fill(level, tx + 6, 78, tz + oz, tx + 6, 79, tz + oz, "stonebrick")
+            # Stepped dark roofs read as tall turret caps from a distance.
+            fill(level, tx + 1, 79, tz + 1, tx + 5, 79, tz + 5, "polished_blackstone_bricks")
+            fill(level, tx + 2, 80, tz + 2, tx + 4, 80, tz + 4, "polished_blackstone_bricks")
+            fill(level, tx + 3, 81, tz + 3, tx + 3, 81, tz + 3, "polished_blackstone_bricks")
+            fill(level, tx + 3, 82, tz + 3, tx + 3, 83, tz + 3, "lightning_rod")
+
+        # Curtain-wall relief: dark base course, projecting vertical piers and crenellated parapet.
+        for p in range(6, 35, 4):
+            fill(level, p, 66, 4, p, 71, 4, "deepslate_bricks")
+            fill(level, p, 66, 36, p, 71, 36, "deepslate_bricks")
+            fill(level, 4, 66, p, 4, 71, p, "deepslate_bricks")
+            fill(level, 36, 66, p, 36, 71, p, "deepslate_bricks")
+        for p in range(5, 36, 2):
+            if not 18 <= p <= 22:
+                fill(level, p, 73, 4, p, 73, 4, "stonebrick")
+                fill(level, p, 73, 36, p, 73, 36, "stonebrick")
+                fill(level, 4, 73, p, 4, 73, p, "stonebrick")
+                fill(level, 36, 73, p, 36, 73, p, "stonebrick")
+        # Dark horizontal bands visually separate the curtain wall from its towers.
+        for p in range(4, 37):
+            fill(level, p, 65, 4, p, 65, 4, "polished_blackstone_bricks")
+            fill(level, p, 65, 36, p, 65, 36, "polished_blackstone_bricks")
+            fill(level, 4, 65, p, 4, 65, p, "polished_blackstone_bricks")
+            fill(level, 36, 65, p, 36, 65, p, "polished_blackstone_bricks")
+
         # Main keep, doors and stepped roof.
         fill(level, 13, 65, 13, 27, 65, 27, "polished_andesite")
         walls(level, 13, 66, 13, 27, 76, 27, "stonebrick")
@@ -150,6 +187,32 @@ def main():
         fill(level, 15, 79, 15, 25, 79, 25, "deepslate_tiles")
         fill(level, 17, 80, 17, 23, 80, 23, "deepslate_tiles")
         fill(level, 19, 81, 19, 21, 81, 21, "deepslate_tiles")
+
+        # Main keep facade: corner pilasters, belt courses and narrow glazed arrow windows.
+        for px, pz in ((13, 13), (27, 13), (13, 27), (27, 27)):
+            fill(level, px, 66, pz, px, 76, pz, "polished_blackstone_bricks")
+        for p in range(14, 27):
+            fill(level, p, 70, 13, p, 70, 13, "deepslate_bricks")
+            fill(level, p, 75, 13, p, 75, 13, "deepslate_bricks")
+            fill(level, p, 70, 27, p, 70, 27, "deepslate_bricks")
+            fill(level, p, 75, 27, p, 75, 27, "deepslate_bricks")
+            fill(level, 13, 70, p, 13, 70, p, "deepslate_bricks")
+            fill(level, 13, 75, p, 13, 75, p, "deepslate_bricks")
+            fill(level, 27, 70, p, 27, 70, p, "deepslate_bricks")
+            fill(level, 27, 75, p, 27, 75, p, "deepslate_bricks")
+        # Slim windows on all four outer faces; the openings are limited to the wall skin.
+        for wx in (16, 24):
+            fill(level, wx, 72, 13, wx, 73, 13, "glass_pane")
+            fill(level, wx, 72, 27, wx, 73, 27, "glass_pane")
+        for wz in (16, 24):
+            fill(level, 13, 72, wz, 13, 73, wz, "glass_pane")
+            fill(level, 27, 72, wz, 27, 73, wz, "glass_pane")
+        # Gatehouse accents frame the entrance without narrowing its opening.
+        for gx in (16, 17, 23, 24):
+            fill(level, gx, 66, 4, gx, 70, 4, "deepslate_bricks")
+        fill(level, 17, 71, 4, 23, 71, 4, "polished_blackstone_bricks")
+        fill(level, 18, 72, 4, 22, 72, 4, "stonebrick")
+        fill(level, 19, 73, 4, 21, 73, 4, "polished_blackstone_bricks")
 
         # Gate approach, paths and lanterns.
         fill(level, 19, 65, -8, 21, 65, 12, "polished_andesite")
