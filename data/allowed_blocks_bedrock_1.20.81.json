@@ -28,7 +28,14 @@
     "lightning_rod": "minecraft:lightning_rod",
     "polished_andesite": "minecraft:polished_andesite",
     "lantern": "minecraft:lantern",
-    "stonebrick": "minecraft:stonebrick"
+    "stonebrick": "minecraft:stonebrick",
+    "deepslate_bricks": "minecraft:deepslate_bricks",
+    "deepslate_brick_wall": "minecraft:deepslate_brick_wall",
+    "polished_blackstone_bricks": "minecraft:polished_blackstone_bricks",
+    "dark_oak_planks": "minecraft:dark_oak_planks",
+    "iron_bars": "minecraft:iron_bars",
+    "glass_pane": "minecraft:glass_pane",
+    "chain": "minecraft:chain"
   },
   "blocks": [
     {
