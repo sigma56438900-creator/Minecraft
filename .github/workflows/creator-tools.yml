@@ -44,7 +44,16 @@ jobs:
       - name: Install Amulet world editor library
         run: python -m pip install --upgrade pip amulet-core
 
-      - name: Build complete Bedrock world with castle and spawn
+      - name: Download pinned OpenBlocks Elevator add-on for Bedrock 1.20.80
+        run: |
+          mkdir -p assets
+          curl --fail --location --retry 3 \
+            "https://www.curseforge.com/api/v1/mods/1023031/files/5364857/download" \
+            --output assets/OpenBlocks_Elevator_1.0.mcaddon
+          test -s assets/OpenBlocks_Elevator_1.0.mcaddon
+          file assets/OpenBlocks_Elevator_1.0.mcaddon
+
+      - name: Build complete Bedrock world with castle, spawn and elevator add-on
         run: python scripts/build_world.py
 
       - name: Upload playable Bedrock world
