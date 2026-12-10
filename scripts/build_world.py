@@ -108,6 +108,12 @@ def install_elevator_addon(world_path):
 
     # A .mcaddon is a ZIP containing one or more .mcpack ZIPs.
     extract_pack_archive(addon, staging)
+    # The outer archive normally contains nested .mcpack ZIP files.
+    nested_packs = list(staging.rglob("*.mcpack"))
+    for index, pack_file in enumerate(nested_packs):
+        nested_target = staging / "unpacked_packs" / str(index)
+        nested_target.mkdir(parents=True, exist_ok=True)
+        extract_pack_archive(pack_file, nested_target)
     pack_roots = []
     for manifest_path in staging.rglob("manifest.json"):
         pack_roots.append(manifest_path.parent)
