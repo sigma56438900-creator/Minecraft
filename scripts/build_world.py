@@ -211,7 +211,7 @@ def install_graphics_resource_pack(world_path):
     ]
     references.append({"pack_id": pack_uuid, "version": pack_version})
     references_path.write_text(
-        json.dumps(references, indent=2) + "\\n", encoding="utf-8"
+        json.dumps(references, indent=2) + "\n", encoding="utf-8"
     )
     print(
         "Installed and activated CastleVision graphics resource pack "
