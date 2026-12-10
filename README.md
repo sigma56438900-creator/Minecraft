@@ -24,3 +24,15 @@ Run it manually from **Actions → Minecraft Creator Tools → Run workflow**.
 
 - [Mojang/minecraft-creator-tools](https://github.com/Mojang/minecraft-creator-tools)
 - [Creator Tools website](https://mctools.dev)
+
+
+## Bedrock 1.20.81 allowed-block library
+
+The repository includes `data/block_library/bedrock_1.20.81.json`, a machine-readable catalog of 1078 vanilla Bedrock block identifiers. Each entry includes its Bedrock identifier, numeric ID, display name, category, state-ID range, material and basic rendering metadata.
+
+- Target game version: **Minecraft Bedrock 1.20.81**.
+- Registry snapshot: **Bedrock 1.20.80**, the base release line for the 1.20.81 hotfix.
+- Source: [PrismarineJS/minecraft-data](https://github.com/PrismarineJS/minecraft-data/tree/master/data/bedrock/1.20.80).
+- Before a block is placed, `scripts/build_world.py` rejects identifiers outside this allowlist and round-trip checks each distinct used block against Amulet's Bedrock 1.20.81 palette.
+
+The catalog is a vanilla identifier allowlist, not a guarantee that every block can be placed with default states in every context. Complex blocks may require explicit block states.
