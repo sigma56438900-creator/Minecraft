@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import json
 import os
 import shutil
 import zipfile
@@ -13,12 +14,32 @@ from amulet_nbt import IntTag, StringTag
 ROOT = Path(".")
 WORLD = ROOT / "build" / "CastleKingdom"
 OUT = ROOT / "dist" / "Castle_Kingdom.mcworld"
+BLOCK_LIBRARY_PATH = ROOT / "data" / "block_library" / "bedrock_1.20.81.json"
 DIM = "minecraft:overworld"
 VERSION = ("bedrock", (1, 20, 81))
+
+with BLOCK_LIBRARY_PATH.open("r", encoding="utf-8") as library_file:
+    BLOCK_LIBRARY = json.load(library_file)
+
+if BLOCK_LIBRARY.get("target_version") != "1.20.81":
+    raise RuntimeError("Block library target version must be Minecraft Bedrock 1.20.81")
+
+ALLOWED_BLOCKS = {
+    entry["name"] for entry in BLOCK_LIBRARY.get("blocks", [])
+    if isinstance(entry, dict) and isinstance(entry.get("name"), str)
+}
+if not ALLOWED_BLOCKS:
+    raise RuntimeError("The Bedrock 1.20.81 block library is empty")
+
 VALIDATED_BLOCKS = set()
 
 def validate_block(level, block_name):
-    """Round-trip each unique block through the exact Bedrock target palette."""
+    """Check the allowlist, then round-trip each unique block through the target palette."""
+    if block_name not in ALLOWED_BLOCKS:
+        raise RuntimeError(
+            f"Block is not in the Minecraft Bedrock 1.20.81 allowlist: "
+            f"minecraft:{block_name}"
+        )
     if block_name in VALIDATED_BLOCKS:
         return
     expected = Block("minecraft", block_name)
@@ -76,19 +97,19 @@ def main():
         fill(level, -24, 63, -24, 64, 63, 64, "grass_block")
 
         # Castle courtyard and curtain wall.
-        fill(level, 0, 64, 0, 40, 64, 40, "stone_bricks")
+        fill(level, 0, 64, 0, 40, 64, 40, "stonebrick")
         fill(level, 2, 65, 2, 38, 65, 38, "smooth_stone")
-        walls(level, 4, 65, 4, 36, 71, 36, "stone_bricks")
-        fill(level, 4, 72, 4, 36, 72, 36, "stone_brick_slab")
+        walls(level, 4, 65, 4, 36, 71, 36, "stonebrick")
+        fill(level, 4, 72, 4, 36, 72, 36, "stonebrick")
         fill(level, 18, 65, 4, 22, 68, 4, "air")
-        fill(level, 17, 69, 4, 23, 70, 4, "stone_bricks")
+        fill(level, 17, 69, 4, 23, 70, 4, "stonebrick")
         fill(level, 18, 65, 4, 22, 65, 4, "dark_oak_fence")
 
         # Four corner towers.
         for tx, tz in ((2, 2), (32, 2), (2, 32), (32, 32)):
-            fill(level, tx, 65, tz, tx + 6, 65, tz + 6, "stone_bricks")
-            walls(level, tx, 66, tz, tx + 6, 77, tz + 6, "stone_bricks")
-            fill(level, tx, 78, tz, tx + 6, 78, tz + 6, "stone_brick_slab")
+            fill(level, tx, 65, tz, tx + 6, 65, tz + 6, "stonebrick")
+            walls(level, tx, 66, tz, tx + 6, 77, tz + 6, "stonebrick")
+            fill(level, tx, 78, tz, tx + 6, 78, tz + 6, "stonebrick")
             fill(level, tx + 1, 79, tz + 1, tx + 5, 79, tz + 5, "deepslate_tiles")
             fill(level, tx + 2, 80, tz + 2, tx + 4, 80, tz + 4, "deepslate_tiles")
             fill(level, tx + 3, 81, tz + 3, tx + 3, 82, tz + 3, "lightning_rod")
@@ -97,7 +118,7 @@ def main():
 
         # Main keep, doors and stepped roof.
         fill(level, 13, 65, 13, 27, 65, 27, "polished_andesite")
-        walls(level, 13, 66, 13, 27, 76, 27, "stone_bricks")
+        walls(level, 13, 66, 13, 27, 76, 27, "stonebrick")
         fill(level, 19, 66, 13, 21, 69, 13, "air")
         fill(level, 19, 66, 27, 21, 69, 27, "air")
         fill(level, 13, 69, 19, 13, 71, 21, "air")
@@ -140,6 +161,11 @@ def main():
         names = set(zf.namelist())
         assert "level.dat" in names and "levelname.txt" in names and any(n.startswith("db/") for n in names)
     print(f"Created and verified {OUT} ({OUT.stat().st_size} bytes)")
+    print(
+        f"Block library: {len(ALLOWED_BLOCKS)} Bedrock identifiers "
+        f"(target 1.20.81; registry snapshot 1.20.80)"
+    )
+    print(f"Validated blocks used by this build: {len(VALIDATED_BLOCKS)}")
     print("Spawn: 20, 65, -6; castle center: 20, 65, 20")
 
 if __name__ == "__main__":
