@@ -1,7 +1,6 @@
 from __future__ import annotations
 
 import json
-import json
 import os
 import shutil
 import zipfile
@@ -15,24 +14,7 @@ from amulet_nbt import IntTag, StringTag
 ROOT = Path(".")
 WORLD = ROOT / "build" / "CastleKingdom"
 OUT = ROOT / "dist" / "Castle_Kingdom.mcworld"
-BLOCK_LIBRARY_PATH = ROOT / "data" / "block_library" / "bedrock_1.20.81.json"
-DIM = "minecraft:overworld"
-VERSION = ("bedrock", (1, 20, 81))
 
-with BLOCK_LIBRARY_PATH.open("r", encoding="utf-8") as library_file:
-    BLOCK_LIBRARY = json.load(library_file)
-
-if BLOCK_LIBRARY.get("target_version") != "1.20.81":
-    raise RuntimeError("Block library target version must be Minecraft Bedrock 1.20.81")
-
-ALLOWED_BLOCKS = {
-    entry["name"] for entry in BLOCK_LIBRARY.get("blocks", [])
-    if isinstance(entry, dict) and isinstance(entry.get("name"), str)
-}
-if not ALLOWED_BLOCKS:
-    raise RuntimeError("The Bedrock 1.20.81 block library is empty")
-
-VALIDATED_BLOCKS = set()
 BLOCK_LIBRARY_PATH = ROOT / "data" / "allowed_blocks_bedrock_1.20.81.json"
 
 def load_block_library():
@@ -54,23 +36,26 @@ def load_block_library():
     return block_ids, aliases
 
 BEDROCK_BLOCK_IDS, GENERATOR_ALIASES = load_block_library()
+ALLOWED_BLOCKS = BEDROCK_BLOCK_IDS
 
 def validate_block(level, block_name):
-    """Check the allowlist, then round-trip each unique block through the target palette."""
-    if block_name not in ALLOWED_BLOCKS:
+    """Resolve a generator alias to a Bedrock ID and round-trip it through Amulet."""
+    bedrock_identifier = GENERATOR_ALIASES.get(
+        block_name, f"minecraft:{block_name}"
+    )
+    if bedrock_identifier not in ALLOWED_BLOCKS:
         raise RuntimeError(
             f"Block is not in the Minecraft Bedrock 1.20.81 allowlist: "
-            f"minecraft:{block_name}"
+            f"{bedrock_identifier} (generator name: {block_name})"
         )
     if block_name in VALIDATED_BLOCKS:
         return
-    bedrock_name = GENERATOR_ALIASES.get(block_name)
-    if bedrock_name is None or bedrock_name not in BEDROCK_BLOCK_IDS:
-        raise RuntimeError(
-            f"Block is not in the Minecraft Bedrock 1.20.81 allowlist: "
-            f"minecraft:{block_name}"
-        )
-    expected = Block("minecraft", block_name)
+
+    namespace, separator, identifier = bedrock_identifier.partition(":")
+    if not separator or not namespace or not identifier:
+        raise RuntimeError(f"Invalid namespaced block identifier: {bedrock_identifier}")
+
+    expected = Block(namespace, identifier)
     probe = (0, 200, 0)
     level.set_version_block(*probe, DIM, VERSION, expected)
     actual, _ = level.get_version_block(*probe, DIM, VERSION)
@@ -78,7 +63,7 @@ def validate_block(level, block_name):
     if actual_name != expected.namespaced_name:
         raise RuntimeError(
             f"Unsupported or incorrectly translated Bedrock 1.20.81 block: "
-            f"minecraft:{block_name} -> {actual_name or actual!r}"
+            f"{bedrock_identifier} -> {actual_name or actual!r}"
         )
     level.set_version_block(*probe, DIM, VERSION, Block("minecraft", "air"))
     VALIDATED_BLOCKS.add(block_name)
