@@ -1,0 +1,16 @@
+{
+  "biomes": {
+    "default": {
+      "fog_identifier": "castlevision:castle_fog",
+      "water_surface_color": "#4A8295",
+      "water_surface_transparency": 0.72,
+      "inherit_from_prior_fog": false
+    },
+    "minecraft:plains": {
+      "fog_identifier": "castlevision:castle_fog",
+      "water_surface_color": "#4A8295",
+      "water_surface_transparency": 0.72,
+      "inherit_from_prior_fog": false
+    }
+  }
+}
