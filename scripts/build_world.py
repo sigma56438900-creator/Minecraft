@@ -14,7 +14,7 @@ ROOT = Path(".")
 WORLD = ROOT / "build" / "CastleKingdom"
 OUT = ROOT / "dist" / "Castle_Kingdom.mcworld"
 DIM = "minecraft:overworld"
-VERSION = ("bedrock", (1, 21, 0))
+VERSION = ("bedrock", (1, 20, 0))
 
 def fill(level, x1, y1, z1, x2, y2, z2, block_name):
     block = Block("minecraft", block_name)
@@ -36,7 +36,7 @@ def main():
         shutil.rmtree(WORLD)
 
     fmt = LevelDBFormat(str(WORLD))
-    fmt.create_and_open("bedrock", (1, 21, 0), overwrite=True)
+    fmt.create_and_open("bedrock", (1, 20, 0), overwrite=True)
     fmt.level_name = "Castle Kingdom"
     root = fmt.root_tag.compound
     root["LevelName"] = StringTag("Castle Kingdom")
