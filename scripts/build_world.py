@@ -1,0 +1,126 @@
+from __future__ import annotations
+
+import os
+import shutil
+import zipfile
+from pathlib import Path
+
+import amulet
+from amulet.api.block import Block
+from amulet_nbt import IntTag, StringTag
+
+ROOT = Path(".")
+WORLD = ROOT / "build" / "CastleKingdom"
+OUT = ROOT / "dist" / "Castle_Kingdom.mcworld"
+DIM = "minecraft:overworld"
+VERSION = ("bedrock", (1, 21, 0))
+
+def fill(level, x1, y1, z1, x2, y2, z2, block_name):
+    block = Block("minecraft", block_name)
+    for x in range(min(x1, x2), max(x1, x2) + 1):
+        for y in range(min(y1, y2), max(y1, y2) + 1):
+            for z in range(min(z1, z2), max(z1, z2) + 1):
+                level.set_version_block(x, y, z, DIM, VERSION, block)
+
+def walls(level, x1, y1, z1, x2, y2, z2, block_name):
+    fill(level, x1, y1, z1, x2, y2, z1, block_name)
+    fill(level, x1, y1, z2, x2, y2, z2, block_name)
+    fill(level, x1, y1, z1, x1, y2, z2, block_name)
+    fill(level, x2, y1, z1, x2, y2, z2, block_name)
+
+def main():
+    WORLD.parent.mkdir(parents=True, exist_ok=True)
+    OUT.parent.mkdir(parents=True, exist_ok=True)
+    if WORLD.exists():
+        shutil.rmtree(WORLD)
+
+    fmt = amulet.load_format(str(WORLD))
+    fmt.create_and_open("bedrock", (1, 21, 0), overwrite=True)
+    fmt.level_name = "Castle Kingdom"
+    root = fmt.root_tag.compound
+    root["LevelName"] = StringTag("Castle Kingdom")
+    root["SpawnX"] = IntTag(20)
+    root["SpawnY"] = IntTag(65)
+    root["SpawnZ"] = IntTag(-6)
+    root["GameType"] = IntTag(1)
+    root["Difficulty"] = IntTag(1)
+    root["commandsEnabled"] = IntTag(1)
+    fmt.save()
+    fmt.close()
+
+    level = amulet.load_level(str(WORLD))
+    try:
+        # A broad, level grass clearing surrounding the castle.
+        fill(level, -24, 60, -24, 64, 60, 64, "bedrock")
+        fill(level, -24, 61, -24, 64, 62, 64, "dirt")
+        fill(level, -24, 63, -24, 64, 63, 64, "grass_block")
+
+        # Castle courtyard and curtain wall.
+        fill(level, 0, 64, 0, 40, 64, 40, "stone_bricks")
+        fill(level, 2, 65, 2, 38, 65, 38, "smooth_stone")
+        walls(level, 4, 65, 4, 36, 71, 36, "stone_bricks")
+        fill(level, 4, 72, 4, 36, 72, 36, "stone_brick_slab")
+        fill(level, 18, 65, 4, 22, 68, 4, "air")
+        fill(level, 17, 69, 4, 23, 70, 4, "stone_bricks")
+        fill(level, 18, 65, 4, 22, 65, 4, "dark_oak_fence")
+
+        # Four corner towers.
+        for tx, tz in ((2, 2), (32, 2), (2, 32), (32, 32)):
+            fill(level, tx, 65, tz, tx + 6, 65, tz + 6, "stone_bricks")
+            walls(level, tx, 66, tz, tx + 6, 77, tz + 6, "stone_bricks")
+            fill(level, tx, 78, tz, tx + 6, 78, tz + 6, "stone_brick_slab")
+            fill(level, tx + 1, 79, tz + 1, tx + 5, 79, tz + 5, "deepslate_tiles")
+            fill(level, tx + 2, 80, tz + 2, tx + 4, 80, tz + 4, "deepslate_tiles")
+            fill(level, tx + 3, 81, tz + 3, tx + 3, 82, tz + 3, "lightning_rod")
+            fill(level, tx + 3, 69, tz, tx + 3, 70, tz, "air")
+            fill(level, tx + 3, 69, tz + 6, tx + 3, 70, tz + 6, "air")
+
+        # Main keep, doors and stepped roof.
+        fill(level, 13, 65, 13, 27, 65, 27, "polished_andesite")
+        walls(level, 13, 66, 13, 27, 76, 27, "stone_bricks")
+        fill(level, 19, 66, 13, 21, 69, 13, "air")
+        fill(level, 19, 66, 27, 21, 69, 27, "air")
+        fill(level, 13, 69, 19, 13, 71, 21, "air")
+        fill(level, 27, 69, 19, 27, 71, 21, "air")
+        fill(level, 11, 77, 11, 29, 77, 29, "deepslate_tiles")
+        fill(level, 13, 78, 13, 27, 78, 27, "deepslate_tiles")
+        fill(level, 15, 79, 15, 25, 79, 25, "deepslate_tiles")
+        fill(level, 17, 80, 17, 23, 80, 23, "deepslate_tiles")
+        fill(level, 19, 81, 19, 21, 81, 21, "deepslate_tiles")
+
+        # Gate approach, paths and lanterns.
+        fill(level, 19, 65, -8, 21, 65, 12, "polished_andesite")
+        fill(level, 19, 65, 28, 21, 65, 48, "polished_andesite")
+        for lx, lz in ((10, 10), (30, 10), (10, 30), (30, 30), (20, 10), (20, 30)):
+            fill(level, lx, 66, lz, lx, 66, lz, "lantern")
+
+        # Clear the spawn pad and set a safe arrival point in front of the gate.
+        fill(level, 17, 64, -9, 23, 66, -3, "air")
+        fill(level, 17, 64, -9, 23, 64, -3, "smooth_stone")
+        level.save()
+    finally:
+        level.close()
+
+    # Verify the save can be reopened and contains expected castle blocks.
+    check = amulet.load_level(str(WORLD))
+    try:
+        block, _ = check.get_version_block(20, 65, 5, DIM, VERSION)
+        assert getattr(block, "namespaced_name", "") == "minecraft:polished_andesite", block
+        assert len(list(check.all_chunk_coords(DIM))) > 0
+    finally:
+        check.close()
+
+    if OUT.exists():
+        OUT.unlink()
+    with zipfile.ZipFile(OUT, "w", zipfile.ZIP_DEFLATED) as zf:
+        for path in WORLD.rglob("*"):
+            if path.is_file():
+                zf.write(path, path.relative_to(WORLD).as_posix())
+    with zipfile.ZipFile(OUT) as zf:
+        names = set(zf.namelist())
+        assert "level.dat" in names and "levelname.txt" in names and any(n.startswith("db/") for n in names)
+    print(f"Created and verified {OUT} ({OUT.stat().st_size} bytes)")
+    print("Spawn: 20, 65, -6; castle center: 20, 65, 20")
+
+if __name__ == "__main__":
+    main()
