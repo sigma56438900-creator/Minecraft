@@ -27,7 +27,8 @@
     "deepslate_tiles": "minecraft:deepslate_tiles",
     "lightning_rod": "minecraft:lightning_rod",
     "polished_andesite": "minecraft:polished_andesite",
-    "lantern": "minecraft:lantern"
+    "lantern": "minecraft:lantern",
+    "stonebrick": "minecraft:stonebrick"
   },
   "blocks": [
     {
