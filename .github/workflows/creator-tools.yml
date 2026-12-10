@@ -1,0 +1,29 @@
+name: Minecraft Creator Tools
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - ".github/workflows/creator-tools.yml"
+      - "README.md"
+
+permissions:
+  contents: read
+
+jobs:
+  verify-creator-tools:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: ""
+
+      - name: Verify official Mojang Creator Tools CLI
+        run: |
+          npx --yes @minecraft/creator-tools@latest --help
+          npx --yes @minecraft/creator-tools@latest skills
