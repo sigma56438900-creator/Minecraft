@@ -1,12 +1,12 @@
 {
   "format_version": 2,
   "header": {
-    "name": "CastleVision - Cinematic Atmosphere",
-    "description": "Atmospheric fog and water color tuning for Castle Kingdom (Bedrock 1.20.81).",
+    "name": "CastleVision - Enhanced Castle Textures",
+    "description": "Original 16x16 enhanced stone, masonry, wood and grass textures for Minecraft Bedrock 1.20.81.",
     "uuid": "da5fd4fb-1d2d-563d-bdbc-f4401005feb5",
     "version": [
       1,
-      0,
+      1,
       0
     ],
     "min_engine_version": [
@@ -21,7 +21,7 @@
       "uuid": "01b2301a-2130-5164-8cb9-97fb713d958f",
       "version": [
         1,
-        0,
+        1,
         0
       ]
     }
