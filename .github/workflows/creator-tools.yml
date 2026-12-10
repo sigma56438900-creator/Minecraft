@@ -8,6 +8,7 @@ on:
       - "structures/**"
       - "scripts/**"
       - "data/**"
+      - "resource_packs/**"
       - "README.md"
 
 permissions:
