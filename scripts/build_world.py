@@ -166,6 +166,58 @@ def install_elevator_addon(world_path):
     )
     print(f"Activated {installed} OpenBlocks Elevator pack(s) in the world.")
 
+def install_graphics_resource_pack(world_path):
+    """Install and activate the repository-owned CastleVision Bedrock resource pack."""
+    source = ROOT / "resource_packs" / "CastleVision"
+    manifest_path = source / "manifest.json"
+    fog_path = source / "fogs" / "castle_fog.json"
+    biome_path = source / "biomes_client.json"
+    for required in (manifest_path, fog_path, biome_path):
+        if not required.is_file():
+            raise RuntimeError(f"CastleVision resource pack file is missing: {required}")
+
+    manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+    header = manifest.get("header", {})
+    pack_uuid = header.get("uuid")
+    pack_version = header.get("version")
+    modules = manifest.get("modules", [])
+    if not pack_uuid or not pack_version or not any(
+        module.get("type") == "resources" for module in modules
+    ):
+        raise RuntimeError("CastleVision resource pack manifest is invalid")
+
+    # Parse every JSON asset before copying it into the world.
+    json.loads(fog_path.read_text(encoding="utf-8"))
+    biome_settings = json.loads(biome_path.read_text(encoding="utf-8"))
+    if "biomes" not in biome_settings:
+        raise RuntimeError("CastleVision biome settings are missing the biomes object")
+
+    target = world_path / "resource_packs" / "CastleVision"
+    if target.exists():
+        shutil.rmtree(target)
+    target.parent.mkdir(parents=True, exist_ok=True)
+    shutil.copytree(source, target)
+
+    references_path = world_path / "world_resource_packs.json"
+    if references_path.exists():
+        references = json.loads(references_path.read_text(encoding="utf-8"))
+    else:
+        references = []
+    if not isinstance(references, list):
+        raise RuntimeError("world_resource_packs.json must contain a JSON array")
+    references = [
+        item for item in references
+        if item.get("pack_id") != pack_uuid
+    ]
+    references.append({"pack_id": pack_uuid, "version": pack_version})
+    references_path.write_text(
+        json.dumps(references, indent=2) + "\\n", encoding="utf-8"
+    )
+    print(
+        "Installed and activated CastleVision graphics resource pack "
+        f"{pack_uuid} {pack_version}."
+    )
+
 def main():
     WORLD.parent.mkdir(parents=True, exist_ok=True)
     OUT.parent.mkdir(parents=True, exist_ok=True)
@@ -316,6 +368,7 @@ def main():
         check.close()
 
     install_elevator_addon(WORLD)
+    install_graphics_resource_pack(WORLD)
 
     if OUT.exists():
         OUT.unlink()
