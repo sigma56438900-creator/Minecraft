@@ -38,6 +38,13 @@ def load_block_library():
 BEDROCK_BLOCK_IDS, GENERATOR_ALIASES = load_block_library()
 ALLOWED_BLOCKS = BEDROCK_BLOCK_IDS
 
+# Amulet dimension/version used by every block read and write.
+DIM = "minecraft:overworld"
+VERSION = ("bedrock", (1, 20, 81))
+
+# Cache successful round-trip checks for this build only.
+VALIDATED_BLOCKS = set()
+
 def validate_block(level, block_name):
     """Resolve a generator alias to a Bedrock ID and round-trip it through Amulet."""
     bedrock_identifier = GENERATOR_ALIASES.get(
@@ -70,7 +77,9 @@ def validate_block(level, block_name):
 
 def fill(level, x1, y1, z1, x2, y2, z2, block_name):
     validate_block(level, block_name)
-    block = Block("minecraft", block_name)
+    bedrock_identifier = GENERATOR_ALIASES.get(block_name, f"minecraft:{block_name}")
+    namespace, _, identifier = bedrock_identifier.partition(":")
+    block = Block(namespace, identifier)
     for x in range(min(x1, x2), max(x1, x2) + 1):
         for y in range(min(y1, y2), max(y1, y2) + 1):
             for z in range(min(z1, z2), max(z1, z2) + 1):
