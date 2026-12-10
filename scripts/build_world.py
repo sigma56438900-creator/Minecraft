@@ -159,10 +159,10 @@ def install_elevator_addon(world_path):
         raise RuntimeError("Elevator add-on has no resource pack")
 
     (world_path / "world_behavior_packs.json").write_text(
-        json.dumps(behavior_entries, indent=2) + "\\n", encoding="utf-8"
+        json.dumps(behavior_entries, indent=2) + "\n", encoding="utf-8"
     )
     (world_path / "world_resource_packs.json").write_text(
-        json.dumps(resource_entries, indent=2) + "\\n", encoding="utf-8"
+        json.dumps(resource_entries, indent=2) + "\n", encoding="utf-8"
     )
     print(f"Activated {installed} OpenBlocks Elevator pack(s) in the world.")
 
