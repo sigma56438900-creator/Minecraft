@@ -6,6 +6,7 @@ import zipfile
 from pathlib import Path
 
 import amulet
+from amulet.level.formats.leveldb_world import LevelDBFormat
 from amulet.api.block import Block
 from amulet_nbt import IntTag, StringTag
 
@@ -34,7 +35,7 @@ def main():
     if WORLD.exists():
         shutil.rmtree(WORLD)
 
-    fmt = amulet.load_format(str(WORLD))
+    fmt = LevelDBFormat(str(WORLD))
     fmt.create_and_open("bedrock", (1, 21, 0), overwrite=True)
     fmt.level_name = "Castle Kingdom"
     root = fmt.root_tag.compound
