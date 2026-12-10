@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import json
+import json
 import os
 import shutil
 import zipfile
@@ -32,6 +33,27 @@ if not ALLOWED_BLOCKS:
     raise RuntimeError("The Bedrock 1.20.81 block library is empty")
 
 VALIDATED_BLOCKS = set()
+BLOCK_LIBRARY_PATH = ROOT / "data" / "allowed_blocks_bedrock_1.20.81.json"
+
+def load_block_library():
+    """Load the pinned vanilla Bedrock block catalogue and generator aliases."""
+    with BLOCK_LIBRARY_PATH.open("r", encoding="utf-8") as file:
+        library = json.load(file)
+    if library.get("target_minecraft") != "Bedrock Edition 1.20.81":
+        raise RuntimeError("Block library target version does not match Minecraft 1.20.81")
+    block_ids = {entry["name"] for entry in library.get("blocks", [])}
+    aliases = library.get("generator_aliases", {})
+    if not block_ids or library.get("count") != len(block_ids):
+        raise RuntimeError("Block library is empty or its recorded count is inconsistent")
+    for universal_name, bedrock_name in aliases.items():
+        if bedrock_name not in block_ids:
+            raise RuntimeError(
+                f"Invalid block-library alias: {universal_name} -> {bedrock_name}"
+            )
+    print(f"Loaded {len(block_ids)} allowed vanilla Bedrock block identifiers.")
+    return block_ids, aliases
+
+BEDROCK_BLOCK_IDS, GENERATOR_ALIASES = load_block_library()
 
 def validate_block(level, block_name):
     """Check the allowlist, then round-trip each unique block through the target palette."""
@@ -42,6 +64,12 @@ def validate_block(level, block_name):
         )
     if block_name in VALIDATED_BLOCKS:
         return
+    bedrock_name = GENERATOR_ALIASES.get(block_name)
+    if bedrock_name is None or bedrock_name not in BEDROCK_BLOCK_IDS:
+        raise RuntimeError(
+            f"Block is not in the Minecraft Bedrock 1.20.81 allowlist: "
+            f"minecraft:{block_name}"
+        )
     expected = Block("minecraft", block_name)
     probe = (0, 200, 0)
     level.set_version_block(*probe, DIM, VERSION, expected)
