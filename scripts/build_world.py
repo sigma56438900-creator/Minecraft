@@ -200,7 +200,7 @@ def install_graphics_resource_pack(world_path):
         if not texture_path.is_file():
             raise RuntimeError(f"CastleVision texture is missing: {texture_path}")
         texture_bytes = texture_path.read_bytes()
-        if len(texture_bytes) < 80 or texture_bytes[:8] != b"\\x89PNG\\r\\n\\x1a\\n":
+        if len(texture_bytes) < 80 or texture_bytes[:8] != b"\x89PNG\r\n\x1a\n":
             raise RuntimeError(f"CastleVision texture is not a valid PNG: {texture_path}")
         if texture_bytes[12:16] != b"IHDR":
             raise RuntimeError(f"CastleVision texture has no PNG IHDR: {texture_path}")
