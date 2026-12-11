@@ -1,12 +1,12 @@
 {
   "format_version": 2,
   "header": {
-    "name": "CastleVision - Enhanced Castle Textures",
-    "description": "Original 16x16 enhanced stone, masonry, wood and grass textures for Minecraft Bedrock 1.20.81.",
+    "name": "CastleVision - Medieval HD Textures",
+    "description": "Original 64x64 medieval stone, masonry, oak and grass textures for Minecraft Bedrock 1.20.81. Vanilla-compatible texture replacements; no external shader required.",
     "uuid": "da5fd4fb-1d2d-563d-bdbc-f4401005feb5",
     "version": [
       1,
-      1,
+      2,
       0
     ],
     "min_engine_version": [

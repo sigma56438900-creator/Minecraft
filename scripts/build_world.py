@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import hashlib
 import json
 import os
 import shutil
@@ -185,6 +186,33 @@ def install_graphics_resource_pack(world_path):
         module.get("type") == "resources" for module in modules
     ):
         raise RuntimeError("CastleVision resource pack manifest is invalid")
+
+    # Validate the generated HD block textures before copying the pack.
+    texture_names = (
+        "stone.png", "cobblestone.png", "stonebrick.png", "deepslate_tiles.png",
+        "polished_blackstone_bricks.png", "bricks.png", "planks_oak.png",
+        "grass_top.png", "grass_side.png", "smooth_stone.png",
+    )
+    texture_dir = source / "textures" / "blocks"
+    texture_hashes = set()
+    for texture_name in texture_names:
+        texture_path = texture_dir / texture_name
+        if not texture_path.is_file():
+            raise RuntimeError(f"CastleVision texture is missing: {texture_path}")
+        texture_bytes = texture_path.read_bytes()
+        if len(texture_bytes) < 80 or texture_bytes[:8] != b"\\x89PNG\\r\\n\\x1a\\n":
+            raise RuntimeError(f"CastleVision texture is not a valid PNG: {texture_path}")
+        if texture_bytes[12:16] != b"IHDR":
+            raise RuntimeError(f"CastleVision texture has no PNG IHDR: {texture_path}")
+        width = int.from_bytes(texture_bytes[16:20], "big")
+        height = int.from_bytes(texture_bytes[20:24], "big")
+        if (width, height) != (64, 64):
+            raise RuntimeError(
+                f"CastleVision texture must be 64x64, got {width}x{height}: {texture_path}"
+            )
+        texture_hashes.add(hashlib.sha256(texture_bytes).hexdigest())
+    if len(texture_hashes) != len(texture_names):
+        raise RuntimeError("CastleVision HD textures must all be visually distinct files")
 
     # Parse every JSON asset before copying it into the world.
     json.loads(fog_path.read_text(encoding="utf-8"))

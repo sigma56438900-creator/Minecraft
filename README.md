@@ -60,10 +60,10 @@ The generated **Castle Kingdom** world includes the Bedrock add-on **OpenBlocks 
 
 ## CastleVision graphics resource pack
 
-The generated Castle Kingdom world also includes the repository-owned **CastleVision - Cinematic Atmosphere** resource pack.
+The generated Castle Kingdom world includes **CastleVision - Medieval HD Textures**.
 
-- Targets the Bedrock 1.20.81 world build.
-- Adds subtle distance and weather fog plus a cooler water tint using the Bedrock resource-pack fog and biome settings format.
-- Is copied into the world and activated alongside OpenBlocks Elevator during the `.mcworld` build.
-- This is a lightweight vanilla-compatible visual atmosphere pack, not a RenderDragon shader, RTX pack, or a replacement graphics engine. It does not promise dynamic shadows or physically based lighting.
-- Source files: `resource_packs/CastleVision/`.
+- Targets Minecraft Bedrock 1.20.81 and uses original 64x64 PNG replacements for stone, cobblestone, stone bricks, deepslate tiles, polished blackstone bricks, red bricks, oak planks, grass and smooth stone.
+- Textures are generated deterministically by `scripts/generate_castlevision_textures.py` and overwrite matching vanilla texture paths; the build checks that all ten PNGs are valid, 64x64 and distinct before packaging.
+- The pack retains the existing CastleVision distance/weather fog and water tint and is activated in the generated `.mcworld`.
+- This is a vanilla-compatible HD texture and atmosphere pack, not a full shader. Bedrock 1.20.81 does not include the later stable Vibrant Visuals graphics mode, so dynamic deferred shadows and PBR lighting are not claimed.
+- Source files: `resource_packs/CastleVision/` and `scripts/generate_castlevision_textures.py`.

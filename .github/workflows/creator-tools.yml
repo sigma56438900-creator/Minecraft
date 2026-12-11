@@ -54,6 +54,9 @@ jobs:
           test -s assets/OpenBlocks_Elevator_1.0.mcaddon
           file assets/OpenBlocks_Elevator_1.0.mcaddon
 
+      - name: Generate CastleVision HD block textures
+        run: python scripts/generate_castlevision_textures.py
+
       - name: Build complete Bedrock world with castle, spawn and elevator add-on
         run: python scripts/build_world.py
 
